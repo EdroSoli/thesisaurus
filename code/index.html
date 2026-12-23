@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thesisaurus: find your engineering thesis</title>
+<meta name="description" content="Open thesis proposals from university groups and companies in Italy, in one place. Say what you like, and see the best ones first.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wide">
+<a class="name" href="#find"><img src="../assets/icon.svg" alt="" width="44" height="44">Thesisaurus</a>
+<nav aria-label="Main"><a href="#find">Find</a><a href="#mine">My list <b id="count" hidden></b></a><a href="#places">More places</a><a href="#help">How it works</a></nav>
+</header>
+<main>
+<section id="find">
+<div class="dig"><div class="wide top">
+<div><h1>Dig up your thesis</h1><p id="lead"></p>
+<form id="ask" role="search"><label for="words">What do you like, and what can you do?</label><div class="field"><input id="words" type="search" autocomplete="off" placeholder="robots, control, Python"><button>Dig</button></div></form>
+<p class="try" id="try">Try:</p></div>
+<img class="dino" src="../assets/dino.svg" alt="A long-necked dinosaur with a graduation cap" width="520" height="380">
+</div></div>
+<div class="wide">
+<div class="chips" id="topics" role="group" aria-label="Topics"></div>
+<div class="filters"><label>From <select id="kind"><option value="">Everybody</option><option value="university">Universities</option><option value="company">Companies</option></select></label><label>Place <select id="place"><option value="">Everywhere</option></select></label><label>Order <select id="order"><option value="best">Best for me</option><option value="new">Newest</option><option value="end">Closing soon</option></select></label><label class="tick"><input id="paid" type="checkbox"> With money</label></div>
+<p id="found" role="status"></p>
+<ul class="finds" id="list"></ul>
+<p class="center"><button id="more" type="button" class="plain" hidden>Show more</button></p>
+</div>
+</section>
+<section id="mine" class="wide page" hidden><h1>My list</h1><p class="lead">It stays in this browser. Nobody else can see it.</p><div id="board"></div><p class="buttons"><button id="export" type="button" class="plain">Save as a table (CSV)</button></p></section>
+<section id="places" class="wide page" hidden><h1>More places to dig</h1><p class="lead">Many theses are never on a list. These places are worth a look, and a kind email helps.</p><div id="spots"></div></section>
+<section id="help" class="wide page" hidden><h1>How it works</h1><ol class="steps">
+<li><b>Say what you like.</b> Write topics and skills in your own words. The best matches come first, and every card says why.</li>
+<li><b>Open the page of the group.</b> That page is the real source. Topics can already be taken, so always check.</li>
+<li><b>Write to them.</b> Thesisaurus prepares a short email. Change it, add your CV and your transcript, and send it yourself.</li>
+<li><b>Keep track.</b> Put it in your list, and mark what you sent and who answered.</li></ol>
+<h2>Where the proposals come from</h2><ul id="sources"></ul>
+<p>Only the facts, a few words and the link are here. The text belongs to the groups and companies. This is an independent student project, not a service of any university or company.</p></section>
+</main>
+<footer class="wide"><p>Made by <a href="https://edrosoli.github.io/">Abdallah Soliman</a>. Last dig: <span id="made"></span>.</p></footer>
+<dialog id="letter" aria-labelledby="letter-title"><form method="dialog"><button class="x" aria-label="Close">×</button></form><h2 id="letter-title">Write to them</h2><p id="letter-for"></p>
+<div class="two"><label>Your name <input id="me" autocomplete="name"></label><label>What you study <input id="study" placeholder="MSc Mechanical Engineering, Politecnico di Milano"></label></div>
+<div class="two"><label>What you are good at <input id="good" placeholder="Python, ROS 2, control"></label><label>When you can start <input id="when" placeholder="March 2027"></label></div>
+<label>Language <select id="lang"><option value="en">English</option><option value="it">Italian</option></select></label>
+<label>Email <textarea id="mail" rows="13"></textarea></label><p class="buttons"><button id="copy" type="button">Copy the email</button><a id="source" class="plain button" rel="noopener" target="_blank">Find the address on their page</a></p></dialog>
+<script src="data.js"></script>
+<script src="match.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
