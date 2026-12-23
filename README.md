@@ -22,6 +22,8 @@ Thesis topics are hidden on many small pages. Thesisaurus digs them up and puts 
 - Prepare a short email in English or Italian. You send it yourself
 - Keep a list: found, sent, answered
 - Find 45 more places to look
+- See on which day every page was read, and hide what is taken
+- Get a reminder to write again after ten days
 - Use it in English or in Arabic
 
 ## Start it
@@ -42,7 +44,7 @@ The idea, the design and the rest of the code are mine.
 
 ## How I checked it
 
-16 automatic tests pass. They check how the pages are read, how the topics are found, the order of the results, and the email.
+19 automatic tests pass. They check how the pages are read, how the topics are found, the order of the results, and the email.
 
 To run the tests yourself:
 
@@ -64,6 +66,7 @@ Thirteen sources are read automatically. All other places are only links. A topi
 
 - `collect.py` reads the public pages slowly, and keeps the title, a few words, the people to ask and the link. Email addresses are never saved.
 - `match.js` compares your words with every thesis. A word in the title counts more than a word in the text.
+- Every card shows the day its page was read. After 45 days it says so, and a proposal with a date in the past goes away.
 - Your list and your name stay in your own browser.
 
 ### Get new proposals
@@ -101,6 +104,8 @@ Or only one source: `python collect.py "Leonardo"`.
 - اختر جامعات أو شركات، أو مكانًا، أو المدفوعة فقط
 - جهّز رسالة قصيرة بالإنجليزية أو الإيطالية
 - احتفظ بقائمة بما أرسلت ومن ردّ
+- اعرف متى قُرئت كل صفحة، وأخفِ ما لم يعد متاحًا
+- تذكير بالكتابة مرة أخرى بعد عشرة أيام
 - استخدمه بالإنجليزية أو بالعربية
 
 </div>

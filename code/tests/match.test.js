@@ -18,3 +18,10 @@ test("the email uses your words and leaves gaps that you see", () => {
   assert.match(mail, /Dear Ann Bell/); assert.match(mail, /"Fast robot"/); assert.match(mail, /\[your course and university\]/); assert.match(mail, /ROS 2/);
   assert.match(Match.letter({ lang: "it", thesis: t("X"), me: "", study: "", good: "", when: "", person: "" }), /^Oggetto: /);
 });
+test("a match also says what is missing", () => { const [r] = Match.rank([t("Robot arm")], "robot, chemistry"); assert.deepEqual([r.why, r.miss], [["robot"], ["chemistry"]]); });
+test("every proposal says how sure it is", () => {
+  const state = (more, read = "2026-12-20") => Match.trust(t("X", more), read, "2026-12-23").state;
+  assert.equal(state({ day: "2026-11-01" }), "fresh"); assert.equal(state({ day: "2025-11-01" }), "old"); assert.equal(state({ end: "2026-12-22" }), "closed"); assert.equal(state({ end: "2026-12-23", day: "2026-11-01" }), "fresh");
+  assert.equal(state({}, "2026-10-01"), "unchecked"); assert.equal(state({}, null), "unchecked");
+});
+test("ten days later, also over the new year", () => assert.equal(Match.later("2026-12-25", 10), "2027-01-04"));
