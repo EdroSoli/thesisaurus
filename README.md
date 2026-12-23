@@ -6,7 +6,7 @@
 
 ![The first page of Thesisaurus, with a dinosaur in a graduation cap](assets/home.png)
 
-**Status:** Working software, not online yet.
+**Status:** Online. [Try it live](https://edrosoli.github.io/thesisaurus/)
 
 **Built with:** JavaScript, HTML, CSS, Python
 
@@ -25,7 +25,7 @@ Thesis topics are hidden on many small pages. Thesisaurus digs them up and puts 
 
 ## Start it
 
-Download the project and open `code/index.html` in your browser. You need nothing else.
+[Open it online](https://edrosoli.github.io/thesisaurus/), or download the project and open `code/index.html` in your browser. You need nothing else.
 
 ![The best proposals for robots, control and Python](assets/results.png)
 
