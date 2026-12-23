@@ -4,6 +4,7 @@ Only facts are kept: title, group, date, keywords, a short excerpt and the link.
 The page of the group is always the real source. Start it with: python collect.py
 """
 import html
+import io
 import json
 import re
 import sys
@@ -22,18 +23,18 @@ POLIMI = "Politecnico di Milano"
 # A topic is found by words in the title, the tags and the text.
 TOPICS = {
     "Robotics": r"robot|exoskelet|humanoid|quadruped|hexapod|manipulat|gripper|legged|cobot|end.effector",
-    "Control and automation": r"\bcontrol|automation|automazion|controllo|\bmpc\b|\bplc\b|actuator|state estimation|drives?\b",
-    "Vehicles": r"vehicle|veicol|automotive|autonomous driving|tyre|\brail|train |freight|powertrain|glosa|adas|racing|driving",
-    "AI and data": r"machine learning|deep learning|neural|\bai\b|artificial intelligence|intelligenza artificiale|computer vision|reinforcement learning|\bllm|data.driven|language model|dataset|genai|on-device|speech|3d reconstruction|synthetic media|data science|social media|generative|data analy",
+    "Control and automation": r"\bcontrol(?!ling)|regelung|regler|steuerung|automatisier|automation|automazion|controllo|\bmpc\b|\bplc\b|actuator|state estimation|drives?\b",
+    "Vehicles": r"fahrzeug|motorrad|bremssystem|brake|vehicle|veicol|automotive|autonomous driving|tyre|\brail|train |freight|powertrain|glosa|adas|racing|driving",
+    "AI and data": r"\bki\b|\bki-|künstliche intelligenz|sprachmodell|machine learning|deep learning|neural|\bai\b|artificial intelligence|intelligenza artificiale|computer vision|reinforcement learning|\bllm|data.driven|language model|dataset|genai|on-device|speech|3d reconstruction|synthetic media|data science|social media|generative|data analy",
     "Space and aerospace": r"space|spazi|satellit|orbit|aircraft|aerospa|aeronaut|drone|\buavs?\b|flight|\bvolo\b|helicopter|elicotter|rocket|propuls|thruster|planetary",
-    "Structures and vibration": r"vibrat|vibraz|structur|struttur|\bmodal|nonlinear dynamics|wind engineering|galloping|bridge|cable|metamaterial|acoustic|finite element|topology optim",
-    "Mechanical design": r"mechanical design|\bcad\b|prototyp|3d.print|additive|mechanism|flexure|compliant|progettazione|design of",
-    "Electronics and MEMS": r"\bmems\b|circuit|electronic|elettronic|semiconduct|fpga|microcontroll|sensor|sensori|antenna|radar|risc-v|photonic|transistor|power electronics|embedded",
+    "Structures and vibration": r"schwingung|akusti|strukturdynamik|\bnvh\b|vibrat|vibraz|structur|struttur|\bmodal|nonlinear dynamics|wind engineering|galloping|bridge|cable|metamaterial|acoustic|finite element|topology optim",
+    "Mechanical design": r"konstruktion|geometrieoptimierung|getriebe|mechanical design|\bcad\b|prototyp|3d.print|additive|mechanism|flexure|compliant|progettazione|design of",
+    "Electronics and MEMS": r"dc-dc|wandler|\bimu\b|elektronisch|\bmems\b|circuit|electronic|elettronic|semiconduct|fpga|microcontroll|sensor|sensori|antenna|radar|risc-v|photonic|transistor|power electronics|embedded",
     "Biomedical": r"biomed|rehabilit|riabilit|medical|clinical|patient|gait|muscle|muscular|surg|neuro|prosthe|health|cognitive|in vitro|tissue|cancer",
-    "Energy": r"energy|energia|power system|battery|batteri|fusion|nuclear|hydrogen|\bheat pump|photovolt|wind turbine|wind farm|hvac|hvdc|grid|magnet",
+    "Energy": r"wärmepumpe|energie|energy|energia|power system|battery|batteri|fusion|nuclear|hydrogen|\bheat pump|photovolt|wind turbine|wind farm|hvac|hvdc|grid|magnet",
     "Software and networks": r"software|algorithm|model checking|formal|compiler|accelerator|graph|cyber|sicurezza informatica|network|telecom|5g|6g|cloud|blockchain|protocol|web app|database|programming|virtual reality|simulator|simulatore",
-    "Manufacturing": r"manufactur|produzion|production|logistic|supply chain|quality|qualità|industrial|digital twin|\bmes\b|\bmrp\b|process optim|maintenance|manutenzion",
-    "Chemistry and materials": r"chemi|chimic|reactor|catalys|methanol|polymer|material|composite|corrosion|coating|plasma|co2",
+    "Manufacturing": r"fertigung|lackier|schweiß|prüfstand|manufactur|produzion|production|logistic|supply chain|quality|qualità|industrial|digital twin|\bmes\b|\bmrp\b|process optim|maintenance|manutenzion",
+    "Chemistry and materials": r"werkstoff|korrosion|mikrostruktur|polyamid|kunststoff|chemi|chimic|reactor|catalys|methanol|polymer|material|composite|corrosion|coating|plasma|co2",
 }
 SKILLS = {"Python": r"\bpython\b", "MATLAB": r"\bmatlab\b", "Simulink": r"\bsimulink\b", "C++": r"\bc\+\+", "C": r"\bC language|embedded C\b|\bC/C\+\+", "ROS": r"\bROS ?2?\b", "CAD": r"\bcad\b|solidworks|\binventor\b|\bcatia\b|creo", "FEM": r"\bfem\b|\bfea\b|finite element|abaqus|ansys|comsol|elementi finiti",
           "CFD": r"\bcfd\b|openfoam", "Machine learning": r"machine learning|deep learning|pytorch|tensorflow|neural network", "Computer vision": r"computer vision|opencv|image processing", "Electronics": r"electronic|circuit|pcb|arduino|raspberry|microcontroll",
@@ -41,13 +42,14 @@ SKILLS = {"Python": r"\bpython\b", "MATLAB": r"\bmatlab\b", "Simulink": r"\bsimu
 FLAT = lambda text: unicodedata.normalize("NFKC", text)
 
 
-def read(url, data=None, wait=30):
+def read(url, data=None, wait=30, raw=False):
     """Read a public page. Try again when the internet is slow."""
     head = {**AGENT, **({"Content-Type": "application/json"} if data is not None else {}), **({"Accept": "application/json"} if data is not None or "/wday/" in url else {})}
     for attempt in range(3):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=head), timeout=wait) as answer:
-                return answer.read(6_000_000).decode("utf-8", "replace")
+                page = answer.read(9_000_000)
+                return page if raw else page.decode("utf-8", "replace")
         except OSError as problem:
             if attempt == 2:
                 raise
@@ -211,7 +213,111 @@ def leonardo(fetch=read, pause=1.5):
     return found
 
 
-SOURCES = {"Mechanical Systems, Polimi": polimi_mechanics, "DEIB, Polimi": polimi_electronics, "Space Propulsion Lab, Polimi": polimi_space, "SUPER, Polimi": polimi_chemistry, "IRMA L@B, Bologna": bologna_robotics, "Leonardo": leonardo}
+def sections(page, tag="h2"):
+    """Cut a page at its titles: (title, the code until the next title)."""
+    page = re.sub(r"<(script|style|svg)\b.*?</\1>", " ", page, flags=re.S | re.I)
+    parts = re.split(rf"<{tag}\b[^>]*>(.*?)</{tag}>", page, flags=re.S | re.I)
+    return [(text(a), b) for a, b in zip(parts[1::2], parts[2::2])]
+
+
+def after(label, body, end=r"Supervisors?|Co-Supervisors?|Skills|Code|Topic|Description|Keywords|Number of positions|Prerequisites|Study Courses|APPLY|Detailed Proposal"):
+    """The words behind a label like 'Keywords:'."""
+    m = re.search(rf"\b{label}\s*:\s*(.*?)(?=\s*\b(?:{end})\b\s*:?|$)", body, re.S)
+    return m[1].strip() if m else ""
+
+
+def names(line):
+    line = re.sub(r"\([^)]*\)|\S+@\S+", " ", line)
+    return [n for n in (re.sub(r"^(?:(?:Prof|Dr|Ing|PhD)\.?\s*)+|,?\s*PhD$", "", x).strip(" .–-") for x in re.split(r",(?!\s*PhD)|;|&| and ", line)) if re.fullmatch(r"[A-ZÀ-Ý][\w'’.-]*(?: ?[A-ZÀ-Ýd][\w'’.-]*){1,3}", n)]
+
+
+def polimi_milling(fetch=read):
+    """PoliMill, the machining laboratory of the mechanical department."""
+    url, found = "https://www.polimill.polimi.it/en/proposte-di-tesi/", []
+    for title, code in sections(fetch(url)):
+        body = text(code)
+        if "Supervisor" in body and "Abstract" in body:
+            found.append(make("polimill-" + slug(title), title, url, "PoliMill, milling and Industry 4.0", after("Abstract", body, "Detailed Proposal"), [k.strip() for k in after("Keywords", body).split(",")], people=names(after("Supervisor", body)) + names(after("Co-Supervisor", body))))
+    return found
+
+
+def polimi_structures(fetch=read):
+    """SIAMS, structural integrity of aircraft."""
+    url, found = "https://siams.polimi.it/thesis/", []
+    page = sections(fetch(url))
+    for title, code in page:
+        body, _, who = text(code).partition(" Contact ")
+        if who and len(body) > 120:
+            found.append(make("siams-" + slug(title), title, url, "SIAMS, aerospace structures", body, ["Aerospace", "Structures"], people=names(re.split(r"\s[–-]\s", who)[0])))
+    return found
+
+
+def polimi_additive(fetch=read):
+    """IC Labs of the mechanical department. These are research projects: the student asks which part can be a thesis."""
+    found = []
+    for p in json.loads(fetch("https://www.ic.polimi.it/wp-json/wp/v2/project?per_page=100&_embed=wp:term")):
+        tags = [t["name"] for group in p.get("_embedded", {}).get("wp:term", []) for t in group]
+        found.append(make(f"ic-{p['id']}", text(p["title"]["rendered"]), p["link"], "IC Labs, additive manufacturing and AI", text(p["excerpt"]["rendered"]), tags))
+        found[-1]["project"] = True
+    return found
+
+
+def brescia_robotics(fetch=read):
+    """CARI, the robotics laboratory of Brescia. Every topic says if it is free."""
+    url, found = "https://cari.unibs.it/thesis", []
+    for title, code in sections(fetch(url)):
+        body = text(code)
+        if re.search(r"\bAVAILABLE\b", body) and not re.search(r"\b(?:NOT AVAILABLE|ASSIGNED|TAKEN)\b", body):
+            found.append(make("cari-" + slug(title), title, url, "CARI, collaborative robotics", re.sub(r"\s*\bAVAILABLE\b.*", "", body), ["Robotics"], org="University of Brescia", place="Brescia"))
+    return found
+
+
+def turin_service_robotics(fetch=read):
+    """PIC4SeR in Turin. The page has a last day to apply."""
+    url, page = "https://pic4ser.polito.it/?p=2257", None
+    page = fetch(url)
+    last = re.search(r"Application Deadline:\s*(\d\d)/(\d\d)/(\d{4})", text(page))
+    end, found = f"{last[3]}-{last[2]}-{last[1]}" if last else "", []
+    for title, code in sections(page):
+        body = text(code)
+        if "Supervisor" in body and "Description" in body:
+            found.append(make("pic4ser-" + slug(title), title, url, "PIC4SeR, service robotics", after("Description", body, "APPLY") + " Skills: " + after("Skills", body), [k.strip() for k in after("Topic", body).split(",")], end=end, org="Politecnico di Torino", place="Turin", people=names(after("Supervisor", body))))
+    return found
+
+
+def naples_robotics(fetch=read, words=None):
+    """PRISMA Lab in Naples. The proposals are PDF files, so this one needs: pip install pypdf"""
+    if words is None:
+        from pypdf import PdfReader
+        words = lambda file: "\n".join(p.extract_text() for p in PdfReader(io.BytesIO(file)).pages)
+    base, found = "https://prisma.dieti.unina.it", []
+    for path in sorted(set(re.findall(r'href="(?:https://prisma\.dieti\.unina\.it)?/?(images/[Tt]hesis/[^"]+\.pdf)"', fetch(base + "/index.php/education/theses")))):
+        url = f"{base}/{path}"
+        sheets = re.split(r"\[?\s*\b([A-Z][A-Za-z]{2,8})\s*-\s*(\d{1,2})\s*\]?\s*[–-]?\s*(?=[^\[]{5,260}?Thesis sheet)", words(fetch(url, raw=True)))
+        for lab, number, sheet in zip(sheets[1::3], sheets[2::3], sheets[3::3]):
+            title, _, rest = sheet.partition("Thesis sheet")
+            body = re.sub(r"\s+", " ", re.sub(r"-\n", "-", rest.partition("THESIS OVERVIEW")[2])).strip()
+            found.append(make(f"prisma-{lab}-{number}".lower(), re.sub(r"\s*\([A-Z]{2}\s?[^)]{0,12}\)\.?\s*$", "", re.sub(r"(?<=\w)-\s*\n\s*", "-", title).strip()), url, "PRISMA Lab, robotics", body, ["Robotics"], org="University of Naples Federico II", place="Naples"))
+    return found
+
+
+EUROPE = {"de": "Germany", "it": "Italy", "se": "Sweden", "at": "Austria", "fr": "France", "nl": "Netherlands", "be": "Belgium", "es": "Spain", "pt": "Portugal", "ch": "Switzerland", "pl": "Poland", "ro": "Romania", "hu": "Hungary", "cz": "Czechia"}
+
+
+def bosch(fetch=read):
+    """Bosch has an open job list (SmartRecruiters). Only thesis positions in Europe."""
+    base, jobs, found = "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings", {}, []
+    for word in ("thesis", "masterarbeit", "abschlussarbeit", "tesi"):
+        jobs.update({j["id"]: j for j in json.loads(fetch(f"{base}?q={word}&limit=100"))["content"] if re.search(r"thes[ei]s|\btesi\b|(?:master|abschluss)arbeit", j["name"], re.I) and not re.search(r"\bph\.?d\b|doktor", j["name"], re.I) and j["location"]["country"] in EUROPE})
+    for j in jobs.values():
+        d = json.loads(fetch(f"{base}/{j['id']}"))
+        parts = d["jobAd"]["sections"]
+        found.append(make(f"bosch-{j['refNumber']}", re.sub(r"\s*\((?:[mfwdx]/?|div\.?|all genders|/)+\)", "", re.sub(r"^(?:Praktikum oder )?(?:Master ?thesis|Thesis|Masterarbeit|Abschlussarbeit)\s*(?:im Bereich (?:der )?|in der |zur |[:–-]\s*)?(?=\S)", "", j["name"], flags=re.I), flags=re.I), d["postingUrl"], "Thesis in the company", text(parts["jobDescription"]["text"]) + " " + text(parts.get("qualifications", {}).get("text", "")), [], j["releasedDate"][:10], kind="company", org="Bosch", place=f"{j['location']['city']}, {EUROPE[j['location']['country']]}"))
+    return found
+
+
+SOURCES = {"Mechanical Systems, Polimi": polimi_mechanics, "DEIB, Polimi": polimi_electronics, "Space Propulsion Lab, Polimi": polimi_space, "SUPER, Polimi": polimi_chemistry, "IRMA L@B, Bologna": bologna_robotics, "Leonardo": leonardo,
+           "PoliMill, Polimi": polimi_milling, "SIAMS, Polimi": polimi_structures, "IC Labs, Polimi": polimi_additive, "CARI, Brescia": brescia_robotics, "PIC4SeR, Turin": turin_service_robotics, "PRISMA Lab, Naples": naples_robotics, "Bosch": bosch}
 
 
 def slug(title):

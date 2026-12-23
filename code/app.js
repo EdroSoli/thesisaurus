@@ -17,17 +17,18 @@
     const write_ = el("button", { type: "button", className: "plain" }, "Write to them"); write_.onclick = () => openLetter(t);
     return el("li", { className: t.kind, style: `--i:${i % PAGE}` },
       el("p", { className: "who" }, el("b", {}, t.org), ` ${t.group}`), star,
-      el("h2", {}, el("a", { href: t.url, target: "_blank", rel: "noopener" }, t.title)),
-      t.text ? el("p", {}, t.text) : null,
+      el("h2", { dir: "auto", "data-raw": "1" }, el("a", { href: t.url, target: "_blank", rel: "noopener" }, t.title)),
+      t.text ? el("p", { dir: "auto", "data-raw": "1" }, t.text) : null,
       why.length ? el("p", { className: "why" }, "Fits: ", ...why.map((w) => el("mark", {}, w))) : null,
       t.skills.length ? el("p", { className: "small" }, "Useful: " + t.skills.join(", ")) : null,
+      t.project ? el("p", { className: "small" }, "This is a research project of the lab. Ask which part can be your thesis.") : null,
       t.people.length ? el("p", { className: "small" }, "Ask: " + t.people.join(", ")) : null,
       el("p", { className: "small" }, [t.place, t.day && `since ${nice(t.day)}`, t.paid && "with money"].filter(Boolean).join(", "), old ? ". This one is old, so ask if it is still open" : "", left != null ? el("b", { className: left < 31 ? "soon" : "" }, `. Open until ${nice(t.end)}`) : ""),
       el("p", { className: "buttons" }, el("a", { className: "button", href: t.url, target: "_blank", rel: "noopener" }, "Open their page"), write_));
   }
 
   function results() {
-    let list = Match.rank(theses.filter((t) => (!t.end || t.end >= today) && (!$("#kind").value || t.kind === $("#kind").value) && (!$("#place").value || t.place === $("#place").value) && (!$("#paid").checked || t.paid) && (!chosen.size || [...chosen].every((c) => t.topics.includes(c)))), $("#words").value);
+    let list = Match.rank(theses.filter((t) => (!t.end || t.end >= today) && (!$("#kind").value || t.kind === $("#kind").value) && (!$("#place").value || t.place === $("#place").value) && (!$("#paid").checked || t.paid) && (!chosen.size || [...chosen].every((c) => t.topics.includes(c)))), window.ARABIC_SEARCH ? ARABIC_SEARCH($("#words").value) : $("#words").value);
     if ($("#order").value === "new") list.sort((a, b) => (b.t.day || "").localeCompare(a.t.day || ""));
     if ($("#order").value === "end") list = list.filter((r) => r.t.end).sort((a, b) => a.t.end.localeCompare(b.t.end));
     return list;
@@ -60,7 +61,7 @@
         const note = el("input", { value: e.note || "", placeholder: "A note, for example: meeting on Monday", ariaLabel: "Note" }); note.onchange = () => save(id, { note: note.value.slice(0, 300) });
         const out = el("button", { type: "button", className: "plain" }, "Remove"); out.onclick = () => { save(id, null); drawMine(); };
         const gone = !theses.some((t) => t.id === id);
-        return el("article", {}, el("h3", {}, el("a", { href: /^https?:/.test(e.url) ? e.url : "#", target: "_blank", rel: "noopener" }, e.title)), el("p", { className: "small" }, e.org, gone ? ". It is not on the list any more, so ask if it is still open" : ""), el("div", { className: "row" }, pick, note, out));
+        return el("article", {}, el("h3", { "data-raw": "1" }, el("a", { href: /^https?:/.test(e.url) ? e.url : "#", target: "_blank", rel: "noopener" }, e.title)), el("p", { className: "small" }, e.org, gone ? ". It is not on the list any more, so ask if it is still open" : ""), el("div", { className: "row" }, pick, note, out));
       })) : "";
     }).filter(Boolean));
   }
@@ -75,7 +76,7 @@
 
   // Start
   const by = (f) => theses.filter(f).length, amount = Object.entries(theses.reduce((s, t) => { for (const x of t.topics) s[x] = (s[x] || 0) + 1; return s; }, {})).sort((a, b) => b[1] - a[1]);
-  $("#lead").textContent = `${theses.length} open proposals from university groups and companies in Italy, in one place.`;
+  $("#lead").textContent = `${theses.length} open proposals from university groups and companies, most of them in Italy, in one place.`;
   $("#made").textContent = nice(made);
   $("#topics").append(...amount.filter(([k]) => k !== "Other").map(([k, n]) => { const b = el("button", { type: "button", ariaPressed: false }, k, el("span", {}, n)); b.dataset.topic = k; b.onclick = () => { chosen.has(k) ? chosen.delete(k) : chosen.add(k); again(); }; return b; }));
   $("#place").append(...[...new Set(theses.map((t) => t.place))].sort().map((p) => el("option", { value: p }, `${p} (${by((t) => t.place === p)})`)));

@@ -12,7 +12,7 @@
 
 **My role:** This is my own project. I had the idea, designed it, built it and tested it.
 
-Thesis topics are hidden on many small pages. Thesisaurus digs them up and puts 216 open proposals from university groups and companies in Italy in one place. Say what you like, and the best ones come first.
+Thesis topics are hidden on many small pages. Thesisaurus digs them up and puts 297 open proposals from university groups and companies in one place, most of them in Italy. Say what you like, and the best ones come first.
 
 ## What you can do
 
@@ -21,7 +21,8 @@ Thesis topics are hidden on many small pages. Thesisaurus digs them up and puts 
 - Choose universities or companies, a place, a topic, or only the paid ones
 - Prepare a short email in English or Italian. You send it yourself
 - Keep a list: found, sent, answered
-- Find 30 more places to look
+- Find 45 more places to look
+- Use it in English or in Arabic
 
 ## Start it
 
@@ -33,14 +34,15 @@ Thesis topics are hidden on many small pages. Thesisaurus digs them up and puts 
 
 This project stands on open work. Thank you to the people who made it.
 
-- The public thesis pages of six groups and companies: Mechanical Systems, DEIB, the Space Propulsion Laboratory and SUPER at Politecnico di Milano, IRMA L@B in Bologna, and Leonardo.
+- The public pages of thirteen groups and companies. Politecnico di Milano: Mechanical Systems, DEIB, the Space Propulsion Laboratory, SUPER, PoliMill, SIAMS and IC Labs. Italy: IRMA L@B in Bologna, CARI in Brescia, PIC4SeR in Turin and PRISMA Lab in Naples. Companies: Leonardo and Bosch.
+- [pypdf](https://github.com/py-pdf/pypdf) (BSD licence): reads the proposals of PRISMA Lab, which are PDF files. Only the collector needs it.
 - [pytest](https://github.com/pytest-dev/pytest) (MIT licence): runs the tests. The app itself uses no library.
 
 The idea, the design and the rest of the code are mine.
 
 ## How I checked it
 
-13 automatic tests pass. They check how the pages are read, how the topics are found, the order of the results, and the email.
+16 automatic tests pass. They check how the pages are read, how the topics are found, the order of the results, and the email.
 
 To run the tests yourself:
 
@@ -53,7 +55,7 @@ node --test
 
 ## What is missing
 
-Six sources are read automatically. All other places are only links. A topic can already be taken, so always open the page of the group. The topics and the useful skills are found by keywords, so sometimes one is wrong.
+Thirteen sources are read automatically. All other places are only links. A topic can already be taken, so always open the page of the group. The topics and the useful skills are found by keywords, so sometimes one is wrong.
 
 <details>
 <summary><b>More details</b></summary>
@@ -68,6 +70,7 @@ Six sources are read automatically. All other places are only links. A topic can
 
 ```
 cd code
+pip install pypdf
 python collect.py
 ```
 
@@ -79,12 +82,28 @@ Or only one source: `python collect.py "Leonardo"`.
 |---|---|
 | `code/index.html`, `code/style.css`, `code/app.js` | the page |
 | `code/match.js` | the search and the email |
+| `code/language.js`, `code/arabic.js` | the Arabic version |
 | `code/collect.py` | collects the proposals |
 | `code/data.js` | the collected proposals |
 | `code/data/more.json` | more places, checked by hand |
 | `code/tests/` | tests |
 
 </details>
+
+<div dir="rtl">
+
+## بالعربية
+
+مواضيع الرسائل مخفية في صفحات صغيرة كثيرة. ينقّب عنها Thesisaurus ويضعها في مكان واحد. قل ماذا تحب، والأنسب يأتي أولًا.
+
+- ابحث بكلماتك، مثل روبوتات وتحكم وPython
+- اعرف لماذا تناسبك الرسالة
+- اختر جامعات أو شركات، أو مكانًا، أو المدفوعة فقط
+- جهّز رسالة قصيرة بالإنجليزية أو الإيطالية
+- احتفظ بقائمة بما أرسلت ومن ردّ
+- استخدمه بالإنجليزية أو بالعربية
+
+</div>
 
 ## License
 
