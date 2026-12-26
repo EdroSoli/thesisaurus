@@ -1,12 +1,12 @@
 # Thesisaurus
 
-[![Tests](https://github.com/EdroSoli/thesisaurus/actions/workflows/tests.yml/badge.svg)](https://github.com/EdroSoli/thesisaurus/actions/workflows/tests.yml)
+[![Tests](https://github.com/abdallahmsoliman/thesisaurus/actions/workflows/tests.yml/badge.svg)](https://github.com/abdallahmsoliman/thesisaurus/actions/workflows/tests.yml)
 
 **For students who need a thesis and do not know where to look.**
 
 ![The first page of Thesisaurus, with a dinosaur in a graduation cap](assets/home.png)
 
-**Status:** Online. [Try it live](https://edrosoli.github.io/thesisaurus/)
+**Status:** Online. [Try it live](https://abdallahmsoliman.github.io/thesisaurus/)
 
 **Built with:** JavaScript, HTML, CSS, Python
 
@@ -28,7 +28,7 @@ Thesis topics are hidden on many small pages. Thesisaurus digs them up and puts 
 
 ## Start it
 
-[Open it online](https://edrosoli.github.io/thesisaurus/), or download the project and open `code/index.html` in your browser. You need nothing else.
+[Open it online](https://abdallahmsoliman.github.io/thesisaurus/), or download the project and open `code/index.html` in your browser. You need nothing else.
 
 ![The best proposals for robots, control and Python](assets/results.png)
 
@@ -114,4 +114,4 @@ Or only one source: `python collect.py "Leonardo"`.
 
 The code is MIT, see [LICENSE](LICENSE). The proposals belong to the groups and companies that wrote them. This is an independent student project, not a service of any university or company.
 
-Made by [Abdallah Soliman](https://edrosoli.github.io/) · [LinkedIn](https://www.linkedin.com/in/abdallah392)
+Made by [Abdallah Soliman](https://abdallahmsoliman.github.io/) · [LinkedIn](https://www.linkedin.com/in/abdallah392)
